@@ -42,10 +42,10 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}select,inpu
 <script>
 const API='https://api.quran.com/api/v4',DB='quran_offline_library_v1',STORE='surahs';
 const FALLBACK_CHAPTERS=["Al-Fatihah", "Al-Baqarah", "Aal-Imran", "An-Nisa", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba", "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat", "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"];
-const $=x=>document.getElementById(x);let chapters=[],verses=[],chapter=1,reciter='7',fullAudio=null,currentIndex=0,db;
+const $=x=>document.getElementById(x);let chapters=[],verses=[],chapter=1,reciter='7',fullAudio=null,currentIndex=0,db,storageError=null;
 function say(s,err=false){$('status').textContent=s;$('status').style.color=err?'#ffc0a8':'var(--muted)'}
 function progress(n){$('bar').style.width=Math.max(0,Math.min(100,n))+'%'}
-function openDB(){return new Promise((res,rej)=>{if(!('indexedDB' in window)){rej(Error('IndexedDB unavailable'));return}let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;rej(Error('Local browser storage blocked or timed out'))}},2500);try{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE,{keyPath:'key'})};q.onsuccess=()=>{db=q.result;if(!settled){settled=true;clearTimeout(timer);res(db)}};q.onerror=()=>{if(!settled){settled=true;clearTimeout(timer);rej(q.error||Error('Storage error'))}};q.onblocked=()=>{if(!settled){settled=true;clearTimeout(timer);rej(Error('Storage is blocked by another tab'))}}}catch(e){clearTimeout(timer);rej(e)}})}
+function openDB(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(Error('IndexedDB is unavailable in this browser context. Open this site directly in Chrome, not an in-app preview.'));return}let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;rej(Error('IndexedDB did not respond within 15 seconds. Check browser site storage settings.'))}},15000);try{const q=window.indexedDB.open(DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE,{keyPath:'key'})};q.onsuccess=()=>{db=q.result;db.onversionchange=()=>db.close();if(!settled){settled=true;clearTimeout(timer);res(db)}};q.onerror=()=>{if(!settled){settled=true;clearTimeout(timer);rej(q.error||Error('IndexedDB open failed'))}};q.onblocked=()=>{if(!settled){settled=true;clearTimeout(timer);rej(Error('Database upgrade blocked. Close other tabs of this app and reload.'))}}}catch(e){clearTimeout(timer);rej(e)}})}
 function dbget(key){return new Promise((res,rej)=>{let q=db.transaction(STORE).objectStore(STORE).get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 function dbput(obj){return new Promise((res,rej)=>{let q=db.transaction(STORE,'readwrite').objectStore(STORE).put(obj);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
 function dbdel(key){return new Promise((res,rej)=>{let q=db.transaction(STORE,'readwrite').objectStore(STORE).delete(key);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
@@ -56,7 +56,7 @@ async function init(){
  chapters=FALLBACK_CHAPTERS.map((name,i)=>({id:i+1,name_simple:name,name_arabic:''}));
  $('surah').innerHTML=chapters.map(x=>`<option value="${x.id}">${x.id}. ${x.name_simple}</option>`).join('');
  fallbackQaris();reciter=$('qari').value||'7';
- openDB().then(()=>say('Local offline storage available')).catch(e=>say('Storage unavailable in this local-file browser. Surah catalogue is ready; for offline saving open via HTTPS/PWA.',true));
+ try{await openDB();say('Device storage is ready.')}catch(e){storageError=e;console.error('IndexedDB:',e);say('Offline storage error: '+e.message,true)}
  // Optional catalogue refresh; the built-in dropdowns remain usable if this fails.
  try{let c=await api(API+'/chapters?language=en');if(c.chapters?.length){chapters=c.chapters;$('surah').innerHTML=chapters.map(x=>`<option value="${x.id}">${x.id}. ${x.name_simple} · ${x.name_arabic}</option>`).join('')}}catch(e){}
  try{let r=await api(API+'/resources/recitations?language=en');let rs=r.recitations||[];if(rs.length){$('qari').innerHTML=rs.map(x=>`<option value="${x.id}">${x.reciter_name}${x.style?' · '+x.style:''}</option>`).join('');reciter=$('qari').value||'7'}}catch(e){}
@@ -65,20 +65,11 @@ async function init(){
 function fallbackQaris(){let q=[['7','Mishari al-Afasy'],['1','Abdul Basit (Murattal)'],['2','Abdul Basit (Mujawwad)'],['3','Abdurrahman as-Sudais'],['4','Abu Bakr ash-Shatri'],['5','Hani ar-Rifai'],['6','Mahmoud al-Husary'],['8','Saad al-Ghamdi'],['9','Minshawi'],['10','Maher al-Muaiqly'],['11','Ahmed al-Ajmi'],['12','Yasser ad-Dosari']];$('qari').innerHTML=q.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
 async function getAllSaved(){if(!db)return[];return new Promise(res=>{let q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
 async function fetchChapterVerses(ch){
- let all=[],page=1;
- while(true){
-   let url=API+`/verses/by_chapter/${ch}?language=en&text_type=uthmani_tajweed&fields=text_uthmani,text_uthmani_tajweed&translations=131&per_page=50&page=${page}`;
-   let d;
-   try{d=await api(url)}catch(err){
-     url=API+`/verses/by_chapter/${ch}?language=en&text_type=uthmani&fields=text_uthmani&translations=131&per_page=50&page=${page}`;
-     d=await api(url);
-   }
-   let rows=d.verses||[];all.push(...rows);
-   if(rows.length<50 || (d.pagination&&page>=d.pagination.total_pages))break;
-   page++;if(page>7)break;
- }
- return all;
-}
+ // Preferred source supplies Uthmani Tajweed notation; fallback provides verified Uthmani Arabic.
+ try{let all=[],page=1;while(true){const url=API+`/verses/by_chapter/${ch}?language=en&text_type=uthmani_tajweed&fields=text_uthmani,text_uthmani_tajweed&translations=131&per_page=50&page=${page}`;const d=await api(url),rows=d.verses||[];all.push(...rows);if(rows.length<50||(d.pagination&&page>=d.pagination.total_pages))break;page++;if(page>20)break}if(all.length)return all;throw Error('Quran.com returned no verses')}catch(primaryError){console.warn('Primary Quran text endpoint failed; trying AlQuran.cloud',primaryError);const [ar,en]=await Promise.all([api(`https://api.alquran.cloud/v1/surah/${ch}/quran-uthmani`),api(`https://api.alquran.cloud/v1/surah/${ch}/en.asad`).catch(()=>null)]);const aa=ar?.data?.ayahs||[],ee=en?.data?.ayahs||[];if(!aa.length)throw primaryError;return aa.map((v,i)=>({verse_key:`${ch}:${v.numberInSurah}`,verse_number:v.numberInSurah,text_uthmani:v.text,text_uthmani_tajweed:v.text,translations:ee[i]?[{text:ee[i].text}]:[],global_number:v.number}))}}
+function fallbackAyahAudioUrl(v){return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${v.global_number||v.number}.mp3`}
+function fallbackSurahAudioUrl(ch){return `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${ch}.mp3`}
+
 async function loadChapter(){
  chapter=Number($('surah').value||1);reciter=$('qari').value||reciter;currentIndex=0;
  const key=chapter+'_'+reciter;let saved=await dbget(key).catch(()=>null);
@@ -86,9 +77,9 @@ async function loadChapter(){
  fullAudio=null;verses=[];$('ayahs').innerHTML='<div class="box tips">Loading Arabic text…</div>';
  try{
  let raw=await fetchChapterVerses(chapter);
- verses=raw.map(v=>({key:v.verse_key,num:v.verse_number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
+ verses=raw.map(v=>({key:v.verse_key,num:v.verse_number,global_number:v.global_number||v.number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
  render();refreshBadges(null);say('Text loaded online · Download this Surah to keep it offline');
- }catch(e){say('Text service blocked or unreachable. Check internet; local content:// files may block API access.',true);$('ayahs').innerHTML='<div class="box tips">No saved Surah for this selection. Connect to internet and retry.</div>'}
+ }catch(e){say('Qur’an text could not be fetched from either provider. Check internet or retry; error details are in the browser console.',true);$('ayahs').innerHTML='<div class="box tips">No saved Surah for this selection. Connect to internet and retry.</div>'}
 }
 function refreshBadges(saved){$('txtstat').textContent='Text: '+(saved?'saved offline':'not saved');$('audstat').textContent='Audio: '+(saved?.audioReady?'saved offline':'not saved')}
 function render(){let f=$('find').value.trim().toLowerCase();let filtered=verses.filter(v=>!f||String(v.num).includes(f)||v.translation.toLowerCase().includes(f));$('ayahs').innerHTML=filtered.map(v=>`<article class="ayah" data-key="${v.key}"><div class="top"><span>Ayah ${v.num}</span><span>${v.key}　▶</span></div><div class="arabic" dir="rtl">${v.arabic||'Arabic text unavailable in API response'}</div><div class="translation">${v.translation}</div><div class="hint">Tap to play this ayah · ${$('qari').selectedOptions[0]?.text||''}</div></article>`).join('')||'<div class="box tips">No matching verses</div>';
@@ -99,19 +90,16 @@ async function downloadSurah(){
  try{
  // fetch text fresh with fields explicitly requested
  let raw=await fetchChapterVerses(chapter);if(!raw.length)throw Error('No ayah data returned');
- let arr=raw.map(v=>({key:v.verse_key,num:v.verse_number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
+ let arr=raw.map(v=>({key:v.verse_key,num:v.verse_number,global_number:v.global_number||v.number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
  progress(20);
  let all=null,audioReady=false;
  if($('mode').value==='surah'){
-   let a=await api(API+`/chapter_recitations/${reciter}/${chapter}`);
-   all=a.audio_file||a.audio_files?.[0]||null;
-   if(all?.audio_url||all?.url){let response=await fetch(audioURL(all));if(!response.ok)throw Error('Full Surah audio download failed');all.blob=await response.blob();audioReady=true}
+   try{let a=await api(API+`/chapter_recitations/${reciter}/${chapter}`);all=a.audio_file||a.audio_files?.[0]||null}catch(e){if(String(reciter)!=='7')throw e;all={audio_url:fallbackSurahAudioUrl(chapter)}}
+   if(all?.audio_url||all?.url){let response=await fetch(audioURL(all));if(!response.ok)throw Error('Full Surah audio download failed (HTTP '+response.status+')');all.blob=await response.blob();audioReady=true}
  }else{
-   let a=await api(API+`/recitations/${reciter}/by_chapter/${chapter}`);
-   let files=a.audio_files||[];
+   let files=[];try{let a=await api(API+`/recitations/${reciter}/by_chapter/${chapter}`);files=a.audio_files||[]}catch(e){if(String(reciter)!=='7')throw e}
    for(let i=0;i<arr.length;i++){
-     let f=files.find(x=>x.verse_key===arr[i].key)||files[i];
-     if(f?.audio_url||f?.url){let response=await fetch(audioURL(f));if(response.ok){arr[i].audio=await response.blob();}}
+     let f=files.find(x=>x.verse_key===arr[i].key)||files[i];let url=(f?.audio_url||f?.url)?audioURL(f):(String(reciter)==='7'?fallbackAyahAudioUrl(arr[i]):null);if(url){let response=await fetch(url);if(response.ok){arr[i].audio=await response.blob()}else throw Error('Ayah audio download failed at '+arr[i].key+' (HTTP '+response.status+')')}
      progress(20+70*(i+1)/arr.length);
    }
    audioReady=arr.some(x=>x.audio);
@@ -127,7 +115,7 @@ async function playAyah(key,el){
  let v=verses[i];$('playing').textContent='Ayah '+key+' · '+$('qari').selectedOptions[0]?.text;
  if(v.audio){$('audio').src=URL.createObjectURL(v.audio);$('audio').play().catch(()=>{})}
  else if(fullAudio?.blob){playFullFromAyah(i)}
- else {try{let a=await api(API+`/recitations/${reciter}/by_ayah/${key}`);let f=a.audio_file||a.audio_files?.[0];$('audio').src=audioURL(f);$('audio').play().catch(()=>{})}catch(e){say('Audio not available. Download audio or choose another Qari.',true)}}
+ else {try{let url;if(String(reciter)==='7'){url=fallbackAyahAudioUrl(verses[i])}else{let a=await api(API+`/recitations/${reciter}/by_ayah/${key}`);let f=a.audio_file||a.audio_files?.[0];url=audioURL(f)}$('audio').src=url;$('audio').play().catch(()=>{})}catch(e){say('Audio request failed: '+e.message,true)}}
 }
 function playFullFromAyah(i=0){if(!fullAudio?.blob){playAyah(verses[i]?.key);return}let audio=$('audio');audio.src=URL.createObjectURL(fullAudio.blob);audio.play().catch(()=>{});$('playing').textContent='Full Surah · starting from ayah '+(i+1)+' (continuous track)'}
 $('playall').onclick=()=>{if(fullAudio?.blob)playFullFromAyah(0);else if(verses.length)playAyah(verses[0].key)};

@@ -1,22 +1,19 @@
-# Qur’an Tajweed Offline Player — PWA deployment
+# Qur'an Tajweed & Offline PWA — repair build
 
-## Important: why the downloaded HTML failed
-Android opened it as `content://downloads/...`. This file origin can deny network API requests and IndexedDB. The app needs to run from HTTPS (or localhost) for predictable browser storage and service-worker installation.
+This repair build addresses the observed startup/storage and data-loading failures:
+- waits for IndexedDB initialization and gives a more specific storage error;
+- raises the IndexedDB initialization timeout from 2.5 to 15 seconds;
+- tries Quran.com Tajweed text first, then AlQuran.cloud Uthmani text if the first provider fails;
+- adds Alafasy audio CDN fallback for ayah and complete-surah playback/download when Quran.com recitation requests fail;
+- increments the service-worker cache version so clients receive the updated app.
 
-## Deploy free using GitHub Pages
-1. Create a new GitHub repository (for example `quran-tajweed-pwa`).
-2. Upload the **contents** of this folder to the repository root: `index.html`, `manifest.json`, `sw.js`, and `assets/`.
-3. In repository **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, then Save.
-4. Wait for GitHub Pages to publish the HTTPS address.
-5. Open that HTTPS address in Chrome on Android. Use Chrome menu → **Install app** or **Add to Home screen**.
-6. First use requires internet. Choose Surah + reciter, then download. The downloaded text/audio is stored by the browser on that device; keep sufficient free storage.
+## Deploy
+Copy the contents of this ZIP (index.html, manifest.json, sw.js, assets/) to the repository root, commit and push to `main`. GitHub Pages is already configured for `main` / root.
 
-## Playback modes
-- Ayah-by-ayah download: downloads each ayah audio file (may take longer and use more storage).
-- Full Surah download: saves one continuous audio track. The player plays the complete track.
+Open the HTTPS Pages URL in Chrome, reload after deployment, and test Surah 1 text/audio and one download. This code has passed JavaScript syntax validation, but final playback/storage behavior must still be confirmed on the user's Android browser and network.
 
-## Notes
-- This is a PWA web project, not an APK file.
-- App shell is cached by the service worker. Qur’an text and recitation are stored through the app's IndexedDB downloads.
-- Clear site data or browser storage can remove offline downloads. Use the same installed app/browser profile to access them.
-- Text/audio provider: Quran.com / Quran Foundation API and recitation audio endpoints; reciter attribution is displayed in the player.
+## Important limits
+- First-time Qur'an data/audio download requires internet.
+- Offline downloads are stored in that browser's IndexedDB. Clearing site data removes them.
+- Alafasy is the fallback reciter when the Quran.com audio endpoint is unavailable; other reciters rely on Quran.com.
+- The fallback Arabic text is standard Uthmani script. Quran.com is preferred for its Tajweed text.
