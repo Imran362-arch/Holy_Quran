@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#09231d"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><title>Qur’an Offline Tajweed Player</title>
+<style>
+:root{--bg:#071b16;--card:#102b23;--card2:#17382e;--gold:#e8ca81;--ink:#f7f1e4;--muted:#a9c4b7;--border:#315448;--green:#2d6952}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#123b2e,#061913 420px);color:var(--ink);font:16px system-ui,-apple-system,sans-serif}
+header{text-align:center;padding:24px 14px 18px;border-bottom:1px solid var(--border)}header .k{letter-spacing:3px;color:var(--gold);font-size:12px}h1{font-size:clamp(25px,5vw,38px);margin:7px 0}header p{color:var(--muted);margin:0}
+main{max-width:980px;margin:auto;padding:15px 12px 40px}.box{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:15px;margin-bottom:13px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.wide{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}select,input,button{width:100%;border-radius:10px;border:1px solid var(--border);padding:12px;background:#071f18;color:var(--ink);font:inherit}button{background:#285d48;cursor:pointer;font-weight:600}button.secondary{background:#16392e}button:disabled{opacity:.5;cursor:wait}.btnrow{display:flex;gap:9px}.btnrow>*{flex:1;min-width:0}
+.status{color:var(--muted);font-size:13px;margin-top:10px;min-height:20px}.progress{height:8px;background:#061711;border-radius:10px;overflow:hidden;margin-top:9px}.progress>div{height:100%;width:0;background:var(--gold);transition:width .2s}
+.player .playing{color:var(--gold);font-size:13px;margin-bottom:8px}audio{width:100%;height:42px}
+.library{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--border);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px}
+.ayahs{display:grid;gap:10px}.ayah{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;cursor:pointer}.ayah.active{border-color:var(--gold);background:var(--card2)}.top{display:flex;justify-content:space-between;color:var(--gold);font-size:13px}.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;text-align:right;font-size:clamp(27px,5vw,39px);line-height:2.1;margin:10px 0}.translation{color:var(--muted);font-size:13px}.hint{font-size:12px;color:#86bba1;margin-top:8px}
+.tips{font-size:13px;color:var(--muted);line-height:1.8}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:460px){.controls{grid-template-columns:1fr}.wide{grid-column:auto}.box{padding:12px}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="k">الْقُرْآنُ الْكَرِيمُ</div><h1>Qur’an · Tajweed & Offline</h1><p>Install this app from HTTPS · Download Surahs for offline reading and listening</p></header>
+<main>
+<section class="box controls">
+<div><label for="surah">Surah</label><select id="surah"><option value="1">1. Al-Fatihah</option><option value="2">2. Al-Baqarah</option><option value="3">3. Aal-Imran</option><option value="4">4. An-Nisa</option><option value="5">5. Al-Ma'idah</option><option value="6">6. Al-An'am</option><option value="7">7. Al-A'raf</option><option value="8">8. Al-Anfal</option><option value="9">9. At-Tawbah</option><option value="10">10. Yunus</option><option value="11">11. Hud</option><option value="12">12. Yusuf</option><option value="13">13. Ar-Ra'd</option><option value="14">14. Ibrahim</option><option value="15">15. Al-Hijr</option><option value="16">16. An-Nahl</option><option value="17">17. Al-Isra</option><option value="18">18. Al-Kahf</option><option value="19">19. Maryam</option><option value="20">20. Ta-Ha</option><option value="21">21. Al-Anbiya</option><option value="22">22. Al-Hajj</option><option value="23">23. Al-Mu'minun</option><option value="24">24. An-Nur</option><option value="25">25. Al-Furqan</option><option value="26">26. Ash-Shu'ara</option><option value="27">27. An-Naml</option><option value="28">28. Al-Qasas</option><option value="29">29. Al-Ankabut</option><option value="30">30. Ar-Rum</option><option value="31">31. Luqman</option><option value="32">32. As-Sajdah</option><option value="33">33. Al-Ahzab</option><option value="34">34. Saba</option><option value="35">35. Fatir</option><option value="36">36. Ya-Sin</option><option value="37">37. As-Saffat</option><option value="38">38. Sad</option><option value="39">39. Az-Zumar</option><option value="40">40. Ghafir</option><option value="41">41. Fussilat</option><option value="42">42. Ash-Shura</option><option value="43">43. Az-Zukhruf</option><option value="44">44. Ad-Dukhan</option><option value="45">45. Al-Jathiyah</option><option value="46">46. Al-Ahqaf</option><option value="47">47. Muhammad</option><option value="48">48. Al-Fath</option><option value="49">49. Al-Hujurat</option><option value="50">50. Qaf</option><option value="51">51. Adh-Dhariyat</option><option value="52">52. At-Tur</option><option value="53">53. An-Najm</option><option value="54">54. Al-Qamar</option><option value="55">55. Ar-Rahman</option><option value="56">56. Al-Waqi'ah</option><option value="57">57. Al-Hadid</option><option value="58">58. Al-Mujadilah</option><option value="59">59. Al-Hashr</option><option value="60">60. Al-Mumtahanah</option><option value="61">61. As-Saff</option><option value="62">62. Al-Jumu'ah</option><option value="63">63. Al-Munafiqun</option><option value="64">64. At-Taghabun</option><option value="65">65. At-Talaq</option><option value="66">66. At-Tahrim</option><option value="67">67. Al-Mulk</option><option value="68">68. Al-Qalam</option><option value="69">69. Al-Haqqah</option><option value="70">70. Al-Ma'arij</option><option value="71">71. Nuh</option><option value="72">72. Al-Jinn</option><option value="73">73. Al-Muzzammil</option><option value="74">74. Al-Muddaththir</option><option value="75">75. Al-Qiyamah</option><option value="76">76. Al-Insan</option><option value="77">77. Al-Mursalat</option><option value="78">78. An-Naba</option><option value="79">79. An-Nazi'at</option><option value="80">80. Abasa</option><option value="81">81. At-Takwir</option><option value="82">82. Al-Infitar</option><option value="83">83. Al-Mutaffifin</option><option value="84">84. Al-Inshiqaq</option><option value="85">85. Al-Buruj</option><option value="86">86. At-Tariq</option><option value="87">87. Al-A'la</option><option value="88">88. Al-Ghashiyah</option><option value="89">89. Al-Fajr</option><option value="90">90. Al-Balad</option><option value="91">91. Ash-Shams</option><option value="92">92. Al-Layl</option><option value="93">93. Ad-Duha</option><option value="94">94. Ash-Sharh</option><option value="95">95. At-Tin</option><option value="96">96. Al-Alaq</option><option value="97">97. Al-Qadr</option><option value="98">98. Al-Bayyinah</option><option value="99">99. Az-Zalzalah</option><option value="100">100. Al-Adiyat</option><option value="101">101. Al-Qari'ah</option><option value="102">102. At-Takathur</option><option value="103">103. Al-Asr</option><option value="104">104. Al-Humazah</option><option value="105">105. Al-Fil</option><option value="106">106. Quraysh</option><option value="107">107. Al-Ma'un</option><option value="108">108. Al-Kawthar</option><option value="109">109. Al-Kafirun</option><option value="110">110. An-Nasr</option><option value="111">111. Al-Masad</option><option value="112">112. Al-Ikhlas</option><option value="113">113. Al-Falaq</option><option value="114">114. An-Nas</option></select></div>
+<div><label for="qari">Reciter</label><select id="qari"><option value="7">Mishari al-Afasy</option><option value="1">Abdul Basit (Murattal)</option><option value="2">Abdul Basit (Mujawwad)</option><option value="3">Abdurrahman as-Sudais</option><option value="4">Abu Bakr ash-Shatri</option><option value="5">Hani ar-Rifai</option><option value="6">Mahmoud al-Husary</option><option value="8">Saad al-Ghamdi</option><option value="9">Minshawi</option><option value="10">Maher al-Muaiqly</option><option value="11">Ahmed al-Ajmi</option><option value="12">Yasser ad-Dosari</option></select></div>
+<div class="wide"><label for="mode">Download / playback quality</label><select id="mode"><option value="ayah">Ayah-by-ayah audio (verse selection)</option><option value="surah">Full Surah audio (one continuous track)</option></select></div>
+<div class="wide btnrow"><button id="download">⬇ Download Surah for Offline</button><button class="secondary" id="remove">Remove Download</button></div>
+<div class="wide"><div class="progress"><div id="bar"></div></div><div class="status" id="status">Select a Surah. If this page is opened as a local file, browser security may block loading and saving.</div></div>
+<div class="wide library"><span class="chip" id="txtstat">Text: not saved</span><span class="chip" id="audstat">Audio: not saved</span><span class="chip">Offline-ready after download</span></div>
+</section>
+<section class="box player"><div class="playing" id="playing">Choose an ayah or play the full Surah</div><audio id="audio" controls preload="metadata"></audio><div class="btnrow" style="margin-top:10px"><button id="playall">▶ Play full Surah</button><button class="secondary" id="stop">■ Stop</button></div></section>
+<section class="box controls">
+<div><label for="find">Find ayah / search translation</label><input id="find" placeholder="Ayah number or word"></div>
+<div class="btnrow" style="align-items:end"><button class="secondary" id="prev">← Previous</button><button class="secondary" id="next">Next →</button></div>
+</section>
+<div class="tips box">Tap any ayah to play its audio. Use <b>Download Surah for Offline</b> while connected. The downloaded Arabic text and selected reciter audio are saved in this browser on this device. For offline use, reopen this same downloaded HTML file and select the saved Surah.</div>
+<div class="ayahs" id="ayahs"><div class="box tips">Select a Surah above. Arabic text will load here when the Quran text service is reachable.</div></div>
+<div class="small" style="text-align:center;margin:20px">Arabic text and audio source: Quran.com / Quran Foundation APIs. Your downloaded data remains in this browser’s local storage (IndexedDB).</div>
+</main>
+<script>
+const API='https://api.quran.com/api/v4',DB='quran_offline_library_v1',STORE='surahs';
+const FALLBACK_CHAPTERS=["Al-Fatihah", "Al-Baqarah", "Aal-Imran", "An-Nisa", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba", "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat", "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"];
+const $=x=>document.getElementById(x);let chapters=[],verses=[],chapter=1,reciter='7',fullAudio=null,currentIndex=0,db;
+function say(s,err=false){$('status').textContent=s;$('status').style.color=err?'#ffc0a8':'var(--muted)'}
+function progress(n){$('bar').style.width=Math.max(0,Math.min(100,n))+'%'}
+function openDB(){return new Promise((res,rej)=>{if(!('indexedDB' in window)){rej(Error('IndexedDB unavailable'));return}let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;rej(Error('Local browser storage blocked or timed out'))}},2500);try{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE,{keyPath:'key'})};q.onsuccess=()=>{db=q.result;if(!settled){settled=true;clearTimeout(timer);res(db)}};q.onerror=()=>{if(!settled){settled=true;clearTimeout(timer);rej(q.error||Error('Storage error'))}};q.onblocked=()=>{if(!settled){settled=true;clearTimeout(timer);rej(Error('Storage is blocked by another tab'))}}}catch(e){clearTimeout(timer);rej(e)}})}
+function dbget(key){return new Promise((res,rej)=>{let q=db.transaction(STORE).objectStore(STORE).get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function dbput(obj){return new Promise((res,rej)=>{let q=db.transaction(STORE,'readwrite').objectStore(STORE).put(obj);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+function dbdel(key){return new Promise((res,rej)=>{let q=db.transaction(STORE,'readwrite').objectStore(STORE).delete(key);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+async function api(url){let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{let r=await fetch(url,{signal:ctrl.signal,mode:'cors'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
+function audioURL(f){let u=f.audio_url||f.url||'';if(u.startsWith('//'))u='https:'+u;if(u.startsWith('/'))u='https://audio.qurancdn.com'+u;if(!/^https?:/.test(u))u='https://verses.quran.com/'+u;return u}
+async function init(){
+ // Fill dropdowns immediately. A failed catalogue request must not leave the controls blank.
+ chapters=FALLBACK_CHAPTERS.map((name,i)=>({id:i+1,name_simple:name,name_arabic:''}));
+ $('surah').innerHTML=chapters.map(x=>`<option value="${x.id}">${x.id}. ${x.name_simple}</option>`).join('');
+ fallbackQaris();reciter=$('qari').value||'7';
+ openDB().then(()=>say('Local offline storage available')).catch(e=>say('Storage unavailable in this local-file browser. Surah catalogue is ready; for offline saving open via HTTPS/PWA.',true));
+ // Optional catalogue refresh; the built-in dropdowns remain usable if this fails.
+ try{let c=await api(API+'/chapters?language=en');if(c.chapters?.length){chapters=c.chapters;$('surah').innerHTML=chapters.map(x=>`<option value="${x.id}">${x.id}. ${x.name_simple} · ${x.name_arabic}</option>`).join('')}}catch(e){}
+ try{let r=await api(API+'/resources/recitations?language=en');let rs=r.recitations||[];if(rs.length){$('qari').innerHTML=rs.map(x=>`<option value="${x.id}">${x.reciter_name}${x.style?' · '+x.style:''}</option>`).join('');reciter=$('qari').value||'7'}}catch(e){}
+ $('surah').value='1';await loadChapter();
+}
+function fallbackQaris(){let q=[['7','Mishari al-Afasy'],['1','Abdul Basit (Murattal)'],['2','Abdul Basit (Mujawwad)'],['3','Abdurrahman as-Sudais'],['4','Abu Bakr ash-Shatri'],['5','Hani ar-Rifai'],['6','Mahmoud al-Husary'],['8','Saad al-Ghamdi'],['9','Minshawi'],['10','Maher al-Muaiqly'],['11','Ahmed al-Ajmi'],['12','Yasser ad-Dosari']];$('qari').innerHTML=q.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+async function getAllSaved(){if(!db)return[];return new Promise(res=>{let q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
+async function fetchChapterVerses(ch){
+ let all=[],page=1;
+ while(true){
+   let url=API+`/verses/by_chapter/${ch}?language=en&text_type=uthmani_tajweed&fields=text_uthmani,text_uthmani_tajweed&translations=131&per_page=50&page=${page}`;
+   let d;
+   try{d=await api(url)}catch(err){
+     url=API+`/verses/by_chapter/${ch}?language=en&text_type=uthmani&fields=text_uthmani&translations=131&per_page=50&page=${page}`;
+     d=await api(url);
+   }
+   let rows=d.verses||[];all.push(...rows);
+   if(rows.length<50 || (d.pagination&&page>=d.pagination.total_pages))break;
+   page++;if(page>7)break;
+ }
+ return all;
+}
+async function loadChapter(){
+ chapter=Number($('surah').value||1);reciter=$('qari').value||reciter;currentIndex=0;
+ const key=chapter+'_'+reciter;let saved=await dbget(key).catch(()=>null);
+ if(saved){verses=saved.verses||[];fullAudio=saved.fullAudio||null;refreshBadges(saved);render();say('Loaded saved Surah from this device · offline available');return}
+ fullAudio=null;verses=[];$('ayahs').innerHTML='<div class="box tips">Loading Arabic text…</div>';
+ try{
+ let raw=await fetchChapterVerses(chapter);
+ verses=raw.map(v=>({key:v.verse_key,num:v.verse_number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
+ render();refreshBadges(null);say('Text loaded online · Download this Surah to keep it offline');
+ }catch(e){say('Text service blocked or unreachable. Check internet; local content:// files may block API access.',true);$('ayahs').innerHTML='<div class="box tips">No saved Surah for this selection. Connect to internet and retry.</div>'}
+}
+function refreshBadges(saved){$('txtstat').textContent='Text: '+(saved?'saved offline':'not saved');$('audstat').textContent='Audio: '+(saved?.audioReady?'saved offline':'not saved')}
+function render(){let f=$('find').value.trim().toLowerCase();let filtered=verses.filter(v=>!f||String(v.num).includes(f)||v.translation.toLowerCase().includes(f));$('ayahs').innerHTML=filtered.map(v=>`<article class="ayah" data-key="${v.key}"><div class="top"><span>Ayah ${v.num}</span><span>${v.key}　▶</span></div><div class="arabic" dir="rtl">${v.arabic||'Arabic text unavailable in API response'}</div><div class="translation">${v.translation}</div><div class="hint">Tap to play this ayah · ${$('qari').selectedOptions[0]?.text||''}</div></article>`).join('')||'<div class="box tips">No matching verses</div>';
+ document.querySelectorAll('.ayah').forEach(el=>el.onclick=()=>playAyah(el.dataset.key,el))}
+async function downloadSurah(){
+ if(!db){say('Offline storage unavailable in this browser.',true);return}
+ $('download').disabled=true;progress(2);say('Downloading Arabic text and recitation… keep this page open');
+ try{
+ // fetch text fresh with fields explicitly requested
+ let raw=await fetchChapterVerses(chapter);if(!raw.length)throw Error('No ayah data returned');
+ let arr=raw.map(v=>({key:v.verse_key,num:v.verse_number,arabic:v.text_uthmani_tajweed||v.text_uthmani||v.text||'',translation:(v.translations?.[0]?.text||'').replace(/<[^>]*>/g,''),audio:null}));
+ progress(20);
+ let all=null,audioReady=false;
+ if($('mode').value==='surah'){
+   let a=await api(API+`/chapter_recitations/${reciter}/${chapter}`);
+   all=a.audio_file||a.audio_files?.[0]||null;
+   if(all?.audio_url||all?.url){let response=await fetch(audioURL(all));if(!response.ok)throw Error('Full Surah audio download failed');all.blob=await response.blob();audioReady=true}
+ }else{
+   let a=await api(API+`/recitations/${reciter}/by_chapter/${chapter}`);
+   let files=a.audio_files||[];
+   for(let i=0;i<arr.length;i++){
+     let f=files.find(x=>x.verse_key===arr[i].key)||files[i];
+     if(f?.audio_url||f?.url){let response=await fetch(audioURL(f));if(response.ok){arr[i].audio=await response.blob();}}
+     progress(20+70*(i+1)/arr.length);
+   }
+   audioReady=arr.some(x=>x.audio);
+ }
+ let record={key:chapter+'_'+reciter,chapter,reciter,name:chapters.find(x=>x.id===chapter)?.name_simple||'Surah '+chapter,verses:arr,fullAudio:all?.blob?all:null,audioReady,downloadedAt:Date.now()};
+ await dbput(record);verses=arr;fullAudio=record.fullAudio;render();refreshBadges(record);progress(100);say('Download complete! This Surah is stored offline on this device.');
+ }catch(e){say('Download failed: '+e.message+' · check connection, then retry.',true)}
+ finally{$('download').disabled=false}
+}
+async function playAyah(key,el){
+ let i=verses.findIndex(v=>v.key===key);if(i<0)return;currentIndex=i;
+ document.querySelectorAll('.ayah.active').forEach(x=>x.classList.remove('active'));el?.classList.add('active');
+ let v=verses[i];$('playing').textContent='Ayah '+key+' · '+$('qari').selectedOptions[0]?.text;
+ if(v.audio){$('audio').src=URL.createObjectURL(v.audio);$('audio').play().catch(()=>{})}
+ else if(fullAudio?.blob){playFullFromAyah(i)}
+ else {try{let a=await api(API+`/recitations/${reciter}/by_ayah/${key}`);let f=a.audio_file||a.audio_files?.[0];$('audio').src=audioURL(f);$('audio').play().catch(()=>{})}catch(e){say('Audio not available. Download audio or choose another Qari.',true)}}
+}
+function playFullFromAyah(i=0){if(!fullAudio?.blob){playAyah(verses[i]?.key);return}let audio=$('audio');audio.src=URL.createObjectURL(fullAudio.blob);audio.play().catch(()=>{});$('playing').textContent='Full Surah · starting from ayah '+(i+1)+' (continuous track)'}
+$('playall').onclick=()=>{if(fullAudio?.blob)playFullFromAyah(0);else if(verses.length)playAyah(verses[0].key)};
+$('stop').onclick=()=>{$('audio').pause();$('audio').currentTime=0};
+$('download').onclick=downloadSurah;
+$('remove').onclick=async()=>{await dbdel(chapter+'_'+reciter);fullAudio=null;verses=verses.map(v=>({...v,audio:null}));refreshBadges(null);say('Saved Surah audio/text removed from this browser')};
+$('load').onclick=loadChapter;$('surah').onchange=loadChapter;$('qari').onchange=loadChapter;$('find').oninput=render;
+$('prev').onclick=()=>{if(currentIndex>0)playAyah(verses[currentIndex-1].key)};
+$('next').onclick=()=>{if(currentIndex<verses.length-1)playAyah(verses[currentIndex+1].key)};
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA worker:',e));
+init().catch(e=>{console.error(e);say('App startup error: '+(e?.message||e),true);$('ayahs').innerHTML='<div class="box tips">App startup failed. Open this app from a secure website (HTTPS), not the Downloads file viewer.</div>'});
+window.addEventListener('error',e=>{try{say('JavaScript error: '+e.message,true)}catch(_){}});
+</script></body></html>
